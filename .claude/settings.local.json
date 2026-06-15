@@ -1,0 +1,19 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//Users/sridhar/Library/Android/**)",
+      "Read(//opt/homebrew/bin/**)",
+      "Read(//usr/local/**)",
+      "Bash(/usr/libexec/java_home)",
+      "Bash(find ~/Library -name \"android.jar\" -maxdepth 6 2>/dev/null | head -3; find ~/Library -name \"gradle-wrapper.jar\" -maxdepth 8 2>/dev/null | head -3; ls ~/Library/Developer/Xcode/ 2>/dev/null | head -5)",
+      "Bash(find /Applications -name \"studio\" -maxdepth 5 2>/dev/null | head -5; ls /Applications/ | grep -i android; ls /Applications/ | grep -i studio)",
+      "Bash(find /usr /opt ~/Library -name \"java\" -type f 2>/dev/null | head -5; find / -maxdepth 6 -name \"gradlew\" 2>/dev/null | head -5)",
+      "Bash(/usr/bin/java -version)",
+      "Read(//Library/Java/JavaVirtualMachines/**)",
+      "Bash(brew --version)",
+      "Bash(brew search *)",
+      "Bash(brew info *)",
+      "Bash(brew install *)"
+    ]
+  }
+}

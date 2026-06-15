@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MindGate — Vibe System v2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400;1,500&family=Jost:wght@300;400;500&family=Barlow+Condensed:wght@400;600;700;800&family=Barlow:wght@400;500&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#080808;min-height:100vh;font-family:'DM Sans',sans-serif}
+
+.page{display:flex;flex-direction:column;align-items:center;padding:28px 12px 60px}
+.page-meta{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#2a2a2a;margin-bottom:18px;font-weight:500}
+
+/* TABS */
+.tabs{display:flex;gap:6px;margin-bottom:24px;flex-wrap:wrap;justify-content:center}
+.tab{font-family:'DM Sans',sans-serif;font-size:11px;font-weight:500;padding:7px 16px;border-radius:20px;border:1px solid #1c1c1c;background:transparent;color:#3a3a3a;cursor:pointer;transition:all .25s;white-space:nowrap}
+.tab:hover:not(.on){border-color:#2c2c2c;color:#666}
+.tab[data-m="gz"].on{background:#7c3aed;border-color:#7c3aed;color:#fff}
+.tab[data-m="ae"].on{background:#9a7a58;border-color:#9a7a58;color:#f7f3ec}
+.tab[data-m="gr"].on{background:#b45309;border-color:#b45309;color:#fff}
+.tab[data-m="pr"].on{background:#3d6b4a;border-color:#3d6b4a;color:#fff}
+
+/* PHONE */
+.phone{width:360px;border-radius:48px;overflow:hidden;display:flex;flex-direction:column;min-height:700px;transition:background .35s,border-color .35s}
+.sbar{display:flex;justify-content:space-between;padding:16px 26px 0;font-size:11px;font-weight:500;flex-shrink:0}
+
+/* SCREENS — only active one shows */
+.scr{display:none;flex-direction:column;flex:1}
+.scr.on{display:flex}
+
+
+/* ═══════════════════════════════════════
+   GEN Z  ·  Syne + Plus Jakarta Sans
+   Dark purple, loud, editorial breathing room
+═══════════════════════════════════════ */
+#scr-gz{background:#0a0812;padding-bottom:32px}
+
+.gz-chrome{padding:20px 24px 0;display:flex;justify-content:space-between;align-items:center}
+.gz-app-tag{display:flex;align-items:center;gap:8px;background:#130f1e;border:1px solid #2a1f40;border-radius:30px;padding:8px 16px}
+.gz-app-tag span:first-child{font-size:16px}
+.gz-app-tag span:last-child{font-family:'Plus Jakarta Sans',sans-serif;font-size:12px;color:#7c6fa0;font-weight:500}
+.gz-open-pill{font-family:'Syne',sans-serif;font-size:11px;font-weight:700;color:#a855f7;background:rgba(168,85,247,.1);border:1px solid rgba(168,85,247,.22);border-radius:30px;padding:7px 14px;letter-spacing:.02em}
+
+.gz-meme-zone{padding:26px 24px 0}
+.gz-meme-eyebrow{font-family:'Plus Jakarta Sans',sans-serif;font-size:10px;color:#4a3d6a;font-weight:500;letter-spacing:.12em;text-transform:uppercase;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.gz-meme-eyebrow::before{content:'';width:20px;height:1px;background:#2a1f40;flex-shrink:0}
+.gz-meme-card{background:#110d1c;border:1px solid #231845;border-radius:24px;padding:22px 22px 18px;position:relative;overflow:hidden}
+.gz-meme-card::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,#7c3aed,#db2777,#0891b2)}
+.gz-meme-text{font-family:'Syne',sans-serif;font-size:18px;font-weight:700;color:#f0e8ff;line-height:1.5;margin-bottom:18px;transition:opacity .18s}
+.gz-meme-text .z1{background:linear-gradient(135deg,#a855f7,#ec4899);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.gz-meme-text .z2{background:linear-gradient(135deg,#06b6d4,#7c3aed);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.gz-meme-foot{display:flex;justify-content:space-between;align-items:center}
+.gz-meme-emoji{font-size:26px}
+.gz-react-row{display:flex;gap:6px;align-items:center}
+.gz-react{background:rgba(255,255,255,.04);border:1px solid #231845;border-radius:12px;padding:5px 10px;font-size:14px;cursor:pointer;transition:all .18s;line-height:1;font-family:inherit}
+.gz-react:hover{transform:scale(1.12);border-color:rgba(168,85,247,.35)}
+.gz-react.hit{background:rgba(168,85,247,.12);border-color:rgba(168,85,247,.45)}
+.gz-next{background:transparent;border:1px solid #231845;border-radius:10px;padding:5px 12px;font-family:'Plus Jakarta Sans',sans-serif;font-size:10px;color:#4a3d6a;cursor:pointer;transition:all .18s;font-weight:500}
+.gz-next:hover{border-color:#7c3aed;color:#a78bfa}
+
+.gz-nudge-zone{padding:22px 24px 0}
+.gz-nudge-eye{font-family:'Plus Jakarta Sans',sans-serif;font-size:10px;color:#06b6d4;font-weight:600;letter-spacing:.12em;text-transform:uppercase;margin-bottom:10px}
+.gz-nudge-txt{font-family:'Syne',sans-serif;font-size:15px;font-weight:600;color:#c4b5fd;line-height:1.55}
+.gz-nudge-txt em{color:#f0e8ff;font-style:normal}
+
+.gz-count-zone{padding:22px 24px 0;display:flex;align-items:center;gap:16px}
+.gz-ring{width:52px;height:52px;border-radius:50%;background:#130f1e;border:2px solid #7c3aed;display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 0 20px rgba(124,58,237,.25)}
+.gz-ring-num{font-family:'Syne',sans-serif;font-size:18px;font-weight:800;color:#a855f7;line-height:1}
+.gz-ring-lbl{font-size:8px;color:#5a4a80;letter-spacing:.06em;text-transform:uppercase}
+.gz-count-hint{font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;color:#4a3d6a;line-height:1.5}
+.gz-count-hint b{display:block;color:#c4b5fd;font-weight:500;font-size:14px;margin-bottom:2px}
+
+.gz-why-zone{padding:22px 24px 0}
+.gz-why-lbl{font-family:'Plus Jakarta Sans',sans-serif;font-size:11px;color:#4a3d6a;font-weight:500;margin-bottom:12px}
+.gz-why-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.gz-why-btn{background:#130f1e;border:1.5px solid #231845;border-radius:16px;padding:13px 10px;font-family:'Plus Jakarta Sans',sans-serif;font-size:12px;color:#6b5f8a;cursor:pointer;display:flex;align-items:center;gap:8px;font-weight:500;transition:all .18s;line-height:1.25;text-align:left}
+.gz-why-btn:hover{border-color:#5b21b6;color:#c4b5fd}
+.gz-why-btn.sel{border-color:#7c3aed;background:rgba(124,58,237,.1);color:#c4b5fd}
+
+.gz-actions{padding:24px 24px 0;display:flex;gap:10px;margin-top:auto}
+.gz-close-btn{flex:1.5;background:linear-gradient(135deg,#6d28d9,#be185d);border:none;border-radius:20px;padding:16px 10px;font-family:'Syne',sans-serif;font-size:14px;font-weight:700;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;transition:opacity .18s;letter-spacing:.02em}
+.gz-close-btn:hover{opacity:.88}
+.gz-proceed-btn{flex:1;background:transparent;border:1.5px solid #231845;border-radius:20px;padding:16px 8px;font-family:'Plus Jakarta Sans',sans-serif;font-size:11px;color:#3a2e55;cursor:pointer;text-align:center;line-height:1.4;transition:all .18s}
+.gz-proceed-btn:hover{border-color:#4c1d95;color:#6b5f8a}
+
+
+/* ═══════════════════════════════════════
+   AESTHETIC  ·  Cormorant Garamond + Jost
+   Warm parchment, radical whitespace, stillness
+═══════════════════════════════════════ */
+#scr-ae{background:#f7f3ec;padding-bottom:36px}
+
+.ae-chrome{padding:28px 30px 0;display:flex;justify-content:space-between;align-items:center}
+.ae-app-name{font-family:'Cormorant Garamond',serif;font-size:15px;color:#b8a89a;font-style:italic;font-weight:400;letter-spacing:.04em}
+.ae-x{width:30px;height:30px;border-radius:50%;border:1px solid #e0d8ce;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#b8a89a;font-size:18px;background:transparent;transition:all .2s;line-height:1;font-weight:300}
+.ae-x:hover{background:#ede8df;color:#8a7a6a}
+
+.ae-quote-zone{padding:48px 30px 0}
+.ae-qlabel{font-family:'Jost',sans-serif;font-size:9px;color:#c8b89a;font-weight:400;letter-spacing:.2em;text-transform:uppercase;margin-bottom:22px}
+.ae-qtext{font-family:'Cormorant Garamond',serif;font-size:27px;color:#3a2e22;line-height:1.55;font-style:italic;font-weight:300}
+.ae-qtext em{color:#9a7a58;font-style:italic}
+.ae-rule{width:32px;height:1px;background:#d4c4b0;margin:26px 0}
+.ae-nudge{font-family:'Jost',sans-serif;font-size:14px;color:#8a7a6a;font-weight:300;line-height:1.7;letter-spacing:.01em}
+.ae-nudge span{color:#5a4a38;font-weight:400}
+
+.ae-breath-zone{padding:48px 30px 0;display:flex;flex-direction:column;align-items:center;gap:14px}
+@keyframes ae-pulse{0%,100%{transform:scale(1);opacity:.65}50%{transform:scale(1.07);opacity:1}}
+.ae-circle{width:66px;height:66px;border-radius:50%;border:1px solid #d4c4b0;display:flex;flex-direction:column;align-items:center;justify-content:center;animation:ae-pulse 4s ease-in-out infinite}
+.ae-circle-num{font-family:'Cormorant Garamond',serif;font-size:24px;color:#6a5a4a;font-weight:400;line-height:1}
+.ae-circle-lbl{font-family:'Jost',sans-serif;font-size:8px;color:#c8b89a;letter-spacing:.14em;text-transform:uppercase}
+.ae-breath-hint{font-family:'Cormorant Garamond',serif;font-size:13px;color:#b8a89a;font-style:italic;letter-spacing:.02em}
+
+.ae-why-zone{padding:44px 30px 0}
+.ae-why-lbl{font-family:'Jost',sans-serif;font-size:9px;color:#c8b89a;letter-spacing:.18em;text-transform:uppercase;margin-bottom:18px;font-weight:400}
+.ae-why-list{display:flex;flex-direction:column}
+.ae-why-item{font-family:'Cormorant Garamond',serif;font-size:17px;color:#b8a89a;padding:13px 0;border-bottom:1px solid #ede5d8;cursor:pointer;transition:all .22s;font-weight:400;display:flex;justify-content:space-between;align-items:center}
+.ae-why-item:last-child{border-bottom:none}
+.ae-why-item:hover{color:#5a4a38}
+.ae-why-item.sel{color:#3a2e22;font-style:italic}
+.ae-dot{width:5px;height:5px;border-radius:50%;background:transparent;transition:background .22s;flex-shrink:0}
+.ae-why-item.sel .ae-dot{background:#9a7a58}
+
+.ae-actions{padding:44px 30px 0;display:flex;flex-direction:column;gap:14px;margin-top:auto}
+.ae-close-btn{background:#3a2e22;border:none;border-radius:14px;padding:17px;font-family:'Jost',sans-serif;font-size:13px;font-weight:500;color:#f7f3ec;cursor:pointer;letter-spacing:.07em;text-align:center;transition:opacity .2s}
+.ae-close-btn:hover{opacity:.85}
+.ae-proceed-btn{background:transparent;border:none;padding:6px;font-family:'Cormorant Garamond',serif;font-size:15px;color:#c8b89a;cursor:pointer;text-align:center;letter-spacing:.03em;font-style:italic;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#ddd5c8;transition:color .2s}
+.ae-proceed-btn:hover{color:#8a7a6a}
+
+
+/* ═══════════════════════════════════════
+   GRIND MODE  ·  Barlow Condensed + Barlow
+   Dark amber, military, NO EXTEND, law is law
+═══════════════════════════════════════ */
+#scr-gr{background:#0c0a05;padding-bottom:32px}
+
+.gr-chrome{padding:20px 22px 0;display:flex;justify-content:space-between;align-items:center}
+.gr-badge{display:flex;align-items:center;gap:8px;background:#141008;border:1px solid #2a2010;border-radius:6px;padding:7px 14px}
+.gr-badge span:first-child{font-size:14px}
+.gr-badge span:last-child{font-family:'Barlow',sans-serif;font-size:12px;color:#6a5a38;font-weight:500;letter-spacing:.04em}
+.gr-opens{font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;color:#f59e0b;letter-spacing:.1em;text-transform:uppercase}
+
+.gr-verdict-zone{padding:30px 22px 0}
+.gr-section-lbl{font-family:'Barlow',sans-serif;font-size:10px;color:#3a3020;font-weight:500;letter-spacing:.16em;text-transform:uppercase;margin-bottom:12px}
+.gr-verdict-card{background:#141008;border-left:3px solid #f59e0b;border-radius:0 12px 12px 0;padding:18px 20px}
+.gr-verdict-txt{font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:700;color:#fef3c7;line-height:1.35;letter-spacing:.02em;text-transform:uppercase}
+.gr-verdict-txt .amber{color:#f59e0b}
+.gr-verdict-sub{font-family:'Barlow',sans-serif;font-size:12px;color:#5a4a28;margin-top:8px;line-height:1.5}
+
+.gr-stats-zone{padding:22px 22px 0}
+.gr-stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gr-stat{background:#141008;border:1px solid #1e1a0e;border-radius:10px;padding:14px}
+.gr-stat-lbl{font-family:'Barlow',sans-serif;font-size:10px;color:#4a4030;font-weight:500;margin-bottom:6px;letter-spacing:.04em}
+.gr-stat-big{font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:700;line-height:1;margin-bottom:2px}
+.gr-stat-sub{font-family:'Barlow',sans-serif;font-size:10px;color:#4a4030}
+
+.gr-timer-zone{padding:22px 22px 0}
+.gr-timer-box{background:#141008;border:1px solid #1e1a0e;border-radius:10px;padding:16px 18px}
+.gr-timer-track{height:6px;background:#1e1a0e;border-radius:3px;overflow:hidden;margin-bottom:14px}
+.gr-timer-fill{height:100%;border-radius:3px;background:#f59e0b;transition:width 1s linear,background .5s}
+.gr-timer-row{display:flex;justify-content:space-between;align-items:flex-end}
+.gr-timer-big{font-family:'Barlow Condensed',sans-serif;font-size:34px;font-weight:700;color:#fef3c7;line-height:1;letter-spacing:.04em}
+.gr-timer-sub{font-family:'Barlow',sans-serif;font-size:10px;color:#4a4030;letter-spacing:.04em;margin-top:3px}
+.gr-timer-pct{font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:700;color:#92400e;letter-spacing:.04em}
+.gr-no-extend{margin-top:12px;display:flex;align-items:flex-start;gap:9px;padding:11px 14px;background:#160e00;border:1px solid #2a1800;border-radius:8px}
+.gr-lock-icon{font-size:14px;flex-shrink:0;margin-top:1px}
+.gr-no-extend-txt{font-family:'Barlow',sans-serif;font-size:11px;color:#6a4a18;line-height:1.45}
+.gr-no-extend-txt b{color:#92400e;font-weight:600}
+
+.gr-why-zone{padding:22px 22px 0}
+.gr-why-chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.gr-chip{background:#141008;border:1px solid #1e1a0e;border-radius:6px;padding:9px 14px;font-family:'Barlow',sans-serif;font-size:11px;color:#5a4a28;cursor:pointer;transition:all .15s;font-weight:500;letter-spacing:.03em}
+.gr-chip:hover{border-color:#92400e;color:#d97706}
+.gr-chip.sel{border-color:#f59e0b;background:#1a1200;color:#f59e0b}
+
+.gr-action-zone{padding:24px 22px 0;margin-top:auto}
+.gr-close-btn{width:100%;background:#f59e0b;border:none;border-radius:10px;padding:17px;font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:700;color:#0c0a05;cursor:pointer;letter-spacing:.14em;text-transform:uppercase;display:flex;align-items:center;justify-content:center;gap:8px;transition:opacity .18s}
+.gr-close-btn:hover{opacity:.9}
+.gr-close-footer{font-family:'Barlow',sans-serif;font-size:10px;color:#2a2010;text-align:center;margin-top:10px;letter-spacing:.05em;line-height:1.5}
+
+
+/* ═══════════════════════════════════════
+   PROFESSIONAL  ·  Playfair Display + DM Sans
+   Sage green, calm, existing system refined
+═══════════════════════════════════════ */
+#scr-pr{background:#141414;padding-bottom:32px}
+
+.pr-chrome{padding:20px 22px 0;display:flex;justify-content:space-between;align-items:center}
+.pr-app-pill{display:flex;align-items:center;gap:7px;background:#1c1c1c;border:1px solid #2a2a2a;border-radius:24px;padding:7px 14px}
+.pr-app-pill span{font-size:11px;color:#5a5a5a;font-family:'DM Sans',sans-serif}
+.pr-session-lbl{font-family:'DM Sans',sans-serif;font-size:11px;color:#4a7c59;font-weight:500}
+
+.pr-breath-zone{padding:32px 22px 0;display:flex;flex-direction:column;align-items:center;gap:10px}
+.pr-ring-wrap{position:relative;width:80px;height:80px;display:flex;align-items:center;justify-content:center}
+@keyframes pr-pulse{0%,100%{transform:scale(1);opacity:.3}50%{transform:scale(1.3);opacity:.08}}
+.pr-ring1{position:absolute;inset:0;border-radius:50%;border:1.5px solid #4a7c59;animation:pr-pulse 3s ease-in-out infinite}
+.pr-ring2{position:absolute;inset:0;border-radius:50%;border:1px solid #4a7c59;animation:pr-pulse 3s ease-in-out infinite 1.2s}
+.pr-ring-inner{width:60px;height:60px;border-radius:50%;background:#1a2620;border:1.5px solid #4a7c59;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:1}
+.pr-ring-num{font-family:'Playfair Display',serif;font-size:20px;color:#f8f7f4;line-height:1}
+.pr-ring-lbl{font-size:8px;color:#8fbc9a;letter-spacing:.08em;text-transform:uppercase;font-family:'DM Sans',sans-serif}
+.pr-breath-hint{font-family:'DM Sans',sans-serif;font-size:11px;color:#3a3a3a;letter-spacing:.03em}
+
+.pr-soul-zone{padding:26px 22px 0}
+.pr-soul-card{background:#141d17;border:1px solid #2a3a2d;border-radius:16px;padding:20px 22px;position:relative;overflow:hidden}
+.pr-soul-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:#4a7c59}
+.pr-soul-inner{padding-left:14px}
+.pr-soul-eyebrow{font-family:'DM Sans',sans-serif;font-size:9px;color:#8fbc9a;font-weight:600;letter-spacing:.12em;text-transform:uppercase;margin-bottom:10px}
+.pr-soul-quote{font-family:'Playfair Display',serif;font-size:16px;color:#f8f7f4;font-style:italic;line-height:1.6;margin-bottom:10px}
+.pr-nudge{font-family:'Playfair Display',serif;font-size:14px;color:#f8f7f4;line-height:1.6}
+.pr-nudge em{color:#8fbc9a;font-style:italic}
+
+.pr-why-zone{padding:22px 22px 0}
+.pr-why-lbl{font-family:'DM Sans',sans-serif;font-size:11px;color:#3a3a3a;font-weight:400;margin-bottom:12px}
+.pr-why-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pr-why-btn{background:#1c1c1c;border:1px solid #272727;border-radius:14px;padding:13px 10px;font-family:'DM Sans',sans-serif;font-size:12px;color:#555;cursor:pointer;display:flex;align-items:center;gap:8px;transition:all .18s}
+.pr-why-btn:hover{border-color:#3d6b4a;color:#8fbc9a}
+.pr-why-btn.sel{border-color:#4a7c59;background:#1a2620;color:#8fbc9a}
+
+.pr-actions{padding:24px 22px 0;display:flex;gap:10px;margin-top:auto}
+.pr-close-btn{flex:1.5;background:#4a7c59;border:none;border-radius:14px;padding:16px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;transition:opacity .18s}
+.pr-close-btn:hover{opacity:.88}
+.pr-proceed-btn{flex:1;background:transparent;border:1px solid #272727;border-radius:14px;padding:16px;font-family:'DM Sans',sans-serif;font-size:12px;color:#3a3a3a;cursor:pointer;text-align:center;transition:all .18s}
+.pr-proceed-btn:hover{border-color:#3d6b4a;color:#5a5a5a}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="page-meta">MindGate · Vibe System · v2</div>
+
+  <div class="tabs" role="tablist">
+    <button class="tab on" data-m="gz" onclick="show('gz')">🔥 Gen Z</button>
+    <button class="tab" data-m="ae" onclick="show('ae')">🌸 Aesthetic</button>
+    <button class="tab" data-m="gr" onclick="show('gr')">⚡ Grind Mode</button>
+    <button class="tab" data-m="pr" onclick="show('pr')">🧭 Professional</button>
+  </div>
+
+  <!-- single phone frame, background swaps -->
+  <div class="phone" id="phone" style="background:#0a0812;border:1.5px solid #1a1428">
+    <div class="sbar" id="sbar" style="color:#4a3d6a"><span>9:41</span><span>●●●</span></div>
+
+    <!-- ════ GEN Z ════ -->
+    <div class="scr on" id="scr-gz">
+      <div class="gz-chrome">
+        <div class="gz-app-tag">
+          <span>📱</span>
+          <span>Instagram</span>
+        </div>
+        <div class="gz-open-pill">9× today 💀</div>
+      </div>
+
+      <div class="gz-meme-zone">
+        <div class="gz-meme-eyebrow">meme of the moment</div>
+        <div class="gz-meme-card">
+          <div class="gz-meme-text" id="gz-meme-txt">
+            POV: your future self watching you open this for the <span class="z1">9th time</span> today 👁️
+          </div>
+          <div class="gz-meme-foot">
+            <div class="gz-meme-emoji" id="gz-meme-em">💀</div>
+            <div class="gz-react-row">
+              <button class="gz-react" onclick="gzReact(this)">💀</button>
+              <button class="gz-react" onclick="gzReact(this)">🔥</button>
+              <button class="gz-react" onclick="gzReact(this)">😭</button>
+              <button class="gz-next" onclick="nextMeme()">next ›</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="gz-nudge-zone">
+        <div class="gz-nudge-eye">your anchor</div>
+        <div class="gz-nudge-txt">bestie — does this actually help you <em>pass your finals?</em> no cap.</div>
+      </div>
+
+      <div class="gz-count-zone">
+        <div class="gz-ring">
+          <div class="gz-ring-num" id="gz-count">5</div>
+          <div class="gz-ring-lbl">secs</div>
+        </div>
+        <div class="gz-count-hint">
+          <b>take a breath first 🫧</b>
+          literally just 5 seconds
+        </div>
+      </div>
+
+      <div class="gz-why-zone">
+        <div class="gz-why-lbl">ok fr — why are we here rn?</div>
+        <div class="gz-why-grid">
+          <button class="gz-why-btn sel" onclick="gzWhy(this)"><span>😶</span> bored lol</button>
+          <button class="gz-why-btn" onclick="gzWhy(this)"><span>😮‍💨</span> anxiety speedrun</button>
+          <button class="gz-why-btn" onclick="gzWhy(this)"><span>🔄</span> muscle memory</button>
+          <button class="gz-why-btn" onclick="gzWhy(this)"><span>✅</span> actually need it</button>
+        </div>
+      </div>
+
+      <div class="gz-actions">
+        <button class="gz-close-btn">✦ slay, close it</button>
+        <button class="gz-proceed-btn">proceed<br><span style="font-size:10px;opacity:.5">(not the vibe)</span></button>
+      </div>
+    </div>
+
+    <!-- ════ AESTHETIC ════ -->
+    <div class="scr" id="scr-ae">
+      <div class="ae-chrome">
+        <div class="ae-app-name">instagram</div>
+        <button class="ae-x" aria-label="close">×</button>
+      </div>
+
+      <div class="ae-quote-zone">
+        <div class="ae-qlabel">your words</div>
+        <div class="ae-qtext">
+          "You did not come this far<br>to only come <em>this</em> far."
+        </div>
+        <div class="ae-rule"></div>
+        <div class="ae-nudge">
+          Does this scroll belong in the story<br>
+          you are <span>writing for yourself</span>, right now?
+        </div>
+      </div>
+
+      <div class="ae-breath-zone">
+        <div class="ae-circle">
+          <div class="ae-circle-num" id="ae-count">5</div>
+          <div class="ae-circle-lbl">breathe</div>
+        </div>
+        <div class="ae-breath-hint">inhale intention · exhale noise</div>
+      </div>
+
+      <div class="ae-why-zone">
+        <div class="ae-why-lbl">what brought you here?</div>
+        <div class="ae-why-list">
+          <div class="ae-why-item" onclick="aeWhy(this)">Restlessness <div class="ae-dot"></div></div>
+          <div class="ae-why-item sel" onclick="aeWhy(this)">Overstimulation <div class="ae-dot"></div></div>
+          <div class="ae-why-item" onclick="aeWhy(this)">Pure habit <div class="ae-dot"></div></div>
+          <div class="ae-why-item" onclick="aeWhy(this)">Intentional use <div class="ae-dot"></div></div>
+        </div>
+      </div>
+
+      <div class="ae-actions">
+        <button class="ae-close-btn">return to my life</button>
+        <button class="ae-proceed-btn">continue, mindfully</button>
+      </div>
+    </div>
+
+    <!-- ════ GRIND ════ -->
+    <div class="scr" id="scr-gr">
+      <div class="gr-chrome">
+        <div class="gr-badge">
+          <span>📱</span>
+          <span>Instagram</span>
+        </div>
+        <div class="gr-opens">⚡ 9 opens today</div>
+      </div>
+
+      <div class="gr-verdict-zone">
+        <div class="gr-section-lbl">the verdict</div>
+        <div class="gr-verdict-card">
+          <div class="gr-verdict-txt">You said <span class="amber">pass your finals.</span><br>This is not that.</div>
+          <div class="gr-verdict-sub">Every scroll is a vote. Make it consciously.</div>
+        </div>
+      </div>
+
+      <div class="gr-stats-zone">
+        <div class="gr-section-lbl">the hard numbers</div>
+        <div class="gr-stats-grid">
+          <div class="gr-stat">
+            <div class="gr-stat-lbl">Time lost today</div>
+            <div class="gr-stat-big" style="color:#f59e0b">2h 14m</div>
+            <div class="gr-stat-sub">on Instagram alone</div>
+          </div>
+          <div class="gr-stat">
+            <div class="gr-stat-lbl">Could've done</div>
+            <div class="gr-stat-big" style="color:#d97706">8×</div>
+            <div class="gr-stat-sub">Pomodoro sessions</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="gr-timer-zone">
+        <div class="gr-section-lbl">time remaining — final</div>
+        <div class="gr-timer-box">
+          <div class="gr-timer-track">
+            <div class="gr-timer-fill" id="gr-fill" style="width:72%"></div>
+          </div>
+          <div class="gr-timer-row">
+            <div>
+              <div class="gr-timer-big" id="gr-timer">4:22</div>
+              <div class="gr-timer-sub">remaining in session</div>
+            </div>
+            <div class="gr-timer-pct" id="gr-pct">72%</div>
+          </div>
+        </div>
+        <div class="gr-no-extend">
+          <div class="gr-lock-icon">🔒</div>
+          <div class="gr-no-extend-txt"><b>No extensions. No negotiations.</b> When this hits zero, the app closes. That's the deal you made.</div>
+        </div>
+      </div>
+
+      <div class="gr-why-zone">
+        <div class="gr-section-lbl">reason — be honest</div>
+        <div class="gr-why-chips">
+          <div class="gr-chip sel" onclick="grWhy(this)">Bored</div>
+          <div class="gr-chip" onclick="grWhy(this)">Procrastinating</div>
+          <div class="gr-chip" onclick="grWhy(this)">Autopilot</div>
+          <div class="gr-chip" onclick="grWhy(this)">Legit need it</div>
+        </div>
+      </div>
+
+      <div class="gr-action-zone">
+        <button class="gr-close-btn">⚡ Lock In. Close It Now.</button>
+        <div class="gr-close-footer">or wait for the timer — either way, it closes. no mercy.</div>
+      </div>
+    </div>
+
+    <!-- ════ PROFESSIONAL ════ -->
+    <div class="scr" id="scr-pr">
+      <div class="pr-chrome">
+        <div class="pr-app-pill">
+          <span>📱</span>
+          <span>Instagram</span>
+        </div>
+        <div class="pr-session-lbl">Session 3 today</div>
+      </div>
+
+      <div class="pr-breath-zone">
+        <div class="pr-ring-wrap">
+          <div class="pr-ring1"></div>
+          <div class="pr-ring2"></div>
+          <div class="pr-ring-inner">
+            <div class="pr-ring-num" id="pr-count">5</div>
+            <div class="pr-ring-lbl">breathe</div>
+          </div>
+        </div>
+        <div class="pr-breath-hint">Taking one breath before we proceed</div>
+      </div>
+
+      <div class="pr-soul-zone">
+        <div class="pr-soul-card">
+          <div class="pr-soul-inner">
+            <div class="pr-soul-eyebrow">✦ your vault speaks</div>
+            <div class="pr-soul-quote">"You did not come this far to only come this far."</div>
+            <div class="pr-nudge">Hey <em>Student</em> — does this scroll help you <em>pass your finals?</em></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pr-why-zone">
+        <div class="pr-why-lbl">Why are you opening this?</div>
+        <div class="pr-why-grid">
+          <button class="pr-why-btn" onclick="prWhy(this)"><span>😶</span> Bored</button>
+          <button class="pr-why-btn sel" onclick="prWhy(this)"><span>😮‍💨</span> Stressed</button>
+          <button class="pr-why-btn" onclick="prWhy(this)"><span>🔄</span> Habit</button>
+          <button class="pr-why-btn" onclick="prWhy(this)"><span>✅</span> Need It</button>
+        </div>
+      </div>
+
+      <div class="pr-actions">
+        <button class="pr-close-btn">Close App</button>
+        <button class="pr-proceed-btn">Proceed anyway</button>
+      </div>
+    </div>
+
+  </div><!-- end .phone -->
+</div><!-- end .page -->
+
+<script>
+// Phone appearance per mode
+const vibes={
+  gz:{bg:'#0a0812',border:'#1a1428',sbar:'#4a3d6a'},
+  ae:{bg:'#f7f3ec',border:'#e0d8ce',sbar:'#b8a89a'},
+  gr:{bg:'#0c0a05',border:'#1e1a0e',sbar:'#3a3020'},
+  pr:{bg:'#141414',border:'#222222',sbar:'#555555'}
+};
+
+function show(mode){
+  // hide all screens
+  document.querySelectorAll('.scr').forEach(s=>s.classList.remove('on'));
+  // show target
+  document.getElementById('scr-'+mode).classList.add('on');
+  // update tabs
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  document.querySelector('.tab[data-m="'+mode+'"]').classList.add('on');
+  // restyle phone shell
+  const v=vibes[mode];
+  const ph=document.getElementById('phone');
+  ph.style.background=v.bg;
+  ph.style.borderColor=v.border;
+  ph.style.border='1.5px solid '+v.border;
+  document.getElementById('sbar').style.color=v.sbar;
+  // start countdowns
+  if(mode==='gz') startGzCount();
+  if(mode==='ae') startAeCount();
+  if(mode==='pr') startPrCount();
+  if(mode==='gr') startGrTimer();
+}
+
+/* ── Gen Z memes ── */
+const memes=[
+  {t:'POV: your future self watching you open this for the <span class="z1">9th time</span> today 👁️',e:'💀'},
+  {t:'your roman empire: closing this app<br>you, every 5 mins: <span class="z1">opens it again</span> 🏛️',e:'😭'},
+  {t:'no cap this dopamine hit lasts <span class="z1">3 minutes</span><br>your goal lasts <span class="z2">forever</span>',e:'🫠'},
+  {t:'main character arc starts when you <span class="z2">close this app</span> and actually do the thing ✨',e:'🔥'},
+  {t:'brain cells leaving the chat <span class="z1">one scroll at a time</span> 🧠💨',e:'😵‍💫'},
+  {t:'it\'s giving... <span class="z1">procrastination energy</span><br>not the vibe bestie 💅',e:'🙄'},
+];
+let mi=0;
+function nextMeme(){
+  mi=(mi+1)%memes.length;
+  const el=document.getElementById('gz-meme-txt');
+  const em=document.getElementById('gz-meme-em');
+  el.style.opacity='0';
+  setTimeout(()=>{el.innerHTML=memes[mi].t;em.textContent=memes[mi].e;el.style.opacity='1';},180);
+}
+function gzReact(btn){
+  document.querySelectorAll('.gz-react').forEach(b=>b.classList.remove('hit'));
+  btn.classList.add('hit');
+}
+function gzWhy(btn){
+  document.querySelectorAll('.gz-why-btn').forEach(b=>b.classList.remove('sel'));
+  btn.classList.add('sel');
+}
+
+/* ── Aesthetic ── */
+function aeWhy(el){
+  document.querySelectorAll('.ae-why-item').forEach(i=>i.classList.remove('sel'));
+  el.classList.add('sel');
+}
+
+/* ── Grind ── */
+function grWhy(el){
+  document.querySelectorAll('.gr-chip').forEach(c=>c.classList.remove('sel'));
+  el.classList.add('sel');
+}
+
+/* ── Professional ── */
+function prWhy(btn){
+  document.querySelectorAll('.pr-why-btn').forEach(b=>b.classList.remove('sel'));
+  btn.classList.add('sel');
+}
+
+/* ── Countdowns ── */
+function makeCountdown(elId,char){
+  let t=null,s=5;
+  return function(){
+    clearInterval(t);s=5;
+    const el=document.getElementById(elId);
+    if(!el)return;
+    el.textContent=s;
+    t=setInterval(()=>{s--;if(s<=0){clearInterval(t);el.textContent=char;return;}el.textContent=s;},1000);
+  };
+}
+const startGzCount=makeCountdown('gz-count','✓');
+const startAeCount=makeCountdown('ae-count','·');
+const startPrCount=makeCountdown('pr-count','✓');
+
+/* ── Grind timer ── */
+let grT=null,grS=262;
+function startGrTimer(){
+  clearInterval(grT);grS=262;
+  tick();
+  grT=setInterval(()=>{grS--;if(grS<0){clearInterval(grT);grS=0;}tick();},1000);
+}
+function tick(){
+  const total=300,pct=Math.round(grS/total*100);
+  const m=Math.floor(grS/60),s=grS%60;
+  const tEl=document.getElementById('gr-timer');
+  const fEl=document.getElementById('gr-fill');
+  const pEl=document.getElementById('gr-pct');
+  if(tEl) tEl.textContent=m+':'+(s<10?'0':'')+s;
+  if(pEl) pEl.textContent=pct+'%';
+  if(fEl){
+    fEl.style.width=pct+'%';
+    fEl.style.background=pct>50?'#f59e0b':pct>25?'#d97706':'#b45309';
+  }
+}
+
+// init
+startGzCount();
+</script>
+</body>
+</html>
